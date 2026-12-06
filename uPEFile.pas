@@ -177,6 +177,8 @@ begin
   sizeOpt  := RawWord(lfanew + 20);
   optOfs   := lfanew + 24;                      // optional header follows file header
 
+  if (sizeOpt < 2) or not ChkRange(optOfs, sizeOpt) then
+    raise EPEFile.Create('Truncated optional header');
   magic := RawWord(optOfs);
   case magic of
     $10B: FIs64 := False;                       // PE32
@@ -184,6 +186,9 @@ begin
   else
     raise EPEFile.CreateFmt('Unknown optional header magic $%x', [magic]);
   end;
+
+  if (FIs64 and (sizeOpt < 112)) or ((not FIs64) and (sizeOpt < 96)) then
+    raise EPEFile.Create('Invalid optional header size');
 
   FEntryPointRVA    := RawDWord(optOfs + 16);
   FSectionAlignment := RawDWord(optOfs + 32);
@@ -204,6 +209,8 @@ begin
   end;
 
   ddCount := FNumberOfRvaAndSizes;
+  if ddCount > (sizeOpt - (ddStart - optOfs)) div 8 then
+    raise EPEFile.Create('Data directories extend beyond optional header');
   if ddCount > 16 then ddCount := 16;
   SetLength(FDataDirs, ddCount);
   for i := 0 to Integer(ddCount) - 1 do
@@ -337,12 +344,18 @@ begin
   if ofs + Count > Length(FImage) then Exit;
   // Do not let a read run past the resolved section's raw data into the next
   // section: a value spliced from two unrelated addresses would be silently wrong.
-  if RVA >= FSizeOfHeaders then
+  if RVA < FSizeOfHeaders then
+  begin
+    if Int64(RVA) + Count > FSizeOfHeaders then Exit;
+  end
+  else
   begin
     idx := SectionIndexForRVA(RVA);
     if idx >= 0 then
     begin
       delta := RVA - FSections[idx].VirtualAddress;
+      if (FSections[idx].VirtualSize <> 0) and
+         (Int64(delta) + Count > FSections[idx].VirtualSize) then Exit;
       if Int64(delta) + Count > FSections[idx].SizeOfRawData then Exit;
     end;
   end;
@@ -373,19 +386,15 @@ end;
 
 function TPEFile.ReadShortStringRVA(RVA: Cardinal; out S: AnsiString): Boolean;
 var
-  ofs: Int64;
+  bytes: array[0..255] of AnsiChar;
   len: Byte;
 begin
   S := '';
   Result := False;
-  ofs := RVAToOffset(RVA);
-  if ofs < 0 then Exit;
-  if ofs + 1 > Length(FImage) then Exit;
-  len := FImage[ofs];
+  if not ReadBytesRVA(RVA, len, 1) then Exit;
   if len = 0 then Exit;
-  if ofs + 1 + len > Length(FImage) then Exit;
-  SetLength(S, len);
-  Move(FImage[ofs + 1], S[1], len);
+  if not ReadBytesRVA(RVA, bytes, Integer(len) + 1) then Exit;
+  SetString(S, PAnsiChar(@bytes[1]), len);
   Result := True;
 end;
 

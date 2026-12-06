@@ -24,7 +24,7 @@ var
   r: TUnpackResult;
   u: TGenericUnpacker;
 begin
-  if ParamCount < 1 then
+  if (ParamCount < 1) or (ParamCount > 2) then
   begin
     COUsage('Unpack', '<packed.exe> [output.exe]',
       'Unpack a PUSHAD-stub 32-bit packer via the ESP trick.');
@@ -35,6 +35,12 @@ begin
     outPath := ParamStr(2)
   else
     outPath := ChangeFileExt(ParamStr(1), '') + '_dump.exe';
+
+  if not FileExists(ParamStr(1)) then
+  begin
+    COErr('Cannot find input: ' + ParamStr(1));
+    Halt(EXIT_INPUT);
+  end;
 
   u := TGenericUnpacker.Create(COLogger.Note);
   try

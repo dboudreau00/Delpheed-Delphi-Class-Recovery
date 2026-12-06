@@ -49,8 +49,6 @@ begin
   selfDir := ExtractFilePath(ExpandFileName(ParamStr(0)));
   cand := selfDir + ExeName;
   if FileExists(cand) then Exit(cand);
-  cand := IncludeTrailingPathDelimiter(GetCurrentDir) + ExeName;
-  if FileExists(cand) then Exit(cand);
   Result := '';
 end;
 
@@ -144,7 +142,7 @@ begin
       WaitForSingleObject(pi.hProcess, INFINITE);
       exitCode := 1;
       GetExitCodeProcess(pi.hProcess, exitCode);
-      Result := (exitCode = EXIT_OK) and FileExists(DumpPath);
+      Result := ((exitCode = EXIT_OK) or (exitCode = EXIT_PARTIAL)) and FileExists(DumpPath);
     finally
       CloseHandle(pi.hThread);
       CloseHandle(pi.hProcess);
@@ -173,7 +171,10 @@ begin
 
       COSection('Classes');
       COField('Source', Path);
-      COField('Layout', Format('selfptr %d (%s)', [Sc.SelfPtrOffset, LayoutName(Sc.SelfPtrOffset)]));
+      if Length(arr) = 0 then
+        COField('Layout', 'undetermined')
+      else
+        COField('Layout', Format('selfptr %d (%s)', [Sc.SelfPtrOffset, LayoutName(Sc.SelfPtrOffset)]));
       COField('Classes found', IntToStr(Length(arr)));
       if Length(arr) = 0 then
       begin
@@ -207,7 +208,7 @@ var
   PE: TPEFile;
   v: TPackVerdict;
   i: Integer;
-  aad, targetIs64: Boolean;
+  aad, targetIs64, unpackIncomplete: Boolean;
   {$IFDEF WIN64}
   f64: TOEPFinder64;
   r64: TOEP64Result;
@@ -237,6 +238,7 @@ begin
     end;
 
   scanTarget := target;
+  unpackIncomplete := False;
 
   PE := TPEFile.Create;
   try
@@ -251,7 +253,7 @@ begin
     end;
 
     targetIs64 := PE.Is64Bit;
-    if targetIs64 then bitness := '64-bit (x64)' else bitness := '32-bit (x86)';
+    if targetIs64 then bitness := '64-bit (PE32+)' else bitness := '32-bit (PE32)';
 
     COSection('PE summary');
     COField('File', target);
@@ -272,6 +274,12 @@ begin
 
     if v.LikelyPacked then
     begin
+      if not (((PE.Machine = IMAGE_FILE_MACHINE_I386) and not targetIs64) or
+              ((PE.Machine = IMAGE_FILE_MACHINE_AMD64) and targetIs64)) then
+      begin
+        COErr('Dynamic unpacking requires an x86 PE32 or x64 PE32+ executable.');
+        Halt(EXIT_PROCESSING);
+      end;
       dump := ChangeFileExt(target, '') + '_unpacked.exe';
       COSection('Unpacking');
 
@@ -321,6 +329,8 @@ begin
           COOk(r32.Message);
           scanTarget := r32.DumpFile;
         end
+        else if r32.OEPVA <> 0 then
+          COWarn(r32.Message)
         else
         begin
           CONote('Guard-page unpacker did not reach OEP (' + r32.Message + '); trying ESP trick...');
@@ -351,6 +361,7 @@ begin
           COWarn('64-bit unpack did not complete; scanning original, which may find little.');
       end;
       {$ENDIF}
+      unpackIncomplete := scanTarget = target;
     end;
   finally
     PE.Free;
@@ -358,6 +369,11 @@ begin
 
   try
     ScanClasses(scanTarget);
+    if unpackIncomplete then
+    begin
+      COErr('Scanned the original image after unpacking failed.');
+      Halt(EXIT_PROCESSING);
+    end;
     COOk('Analysis complete.');
     Halt(EXIT_OK);
   except

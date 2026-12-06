@@ -20,10 +20,10 @@ This walks you from building the tools to reading the class list out of packed 3
 Run:
 
 ```
-.uild.bat
+.\build.bat
 ```
 
-Use the `.` prefix: on some setups a bare `build.bat` is reported as not recognized. `build.bat` uses `dcc32`/`dcc64` if available and enabled for CLI builds, or Free Pascal (`fpc`) automatically. (Note: RAD Studio Community Edition disables `dcc32`/`dcc64` on the command line - use `Delpheed.groupproj` inside the RAD Studio IDE or Free Pascal via `build.bat`.)
+Use the `.\` prefix: on some setups a bare `build.bat` is reported as not recognized. `build.bat` uses `dcc32`/`dcc64` if available and enabled for CLI builds, or Free Pascal (`fpc`) automatically. (Note: RAD Studio Community Edition disables `dcc32`/`dcc64` on the command line - use `Delpheed.groupproj` inside the RAD Studio IDE or Free Pascal via `build.bat`.)
 
 You end up with seven executables in `bin\`:
 
@@ -70,7 +70,7 @@ Run the one-shot analyzer:
 bin\Delpheed.exe Packed.exe
 ```
 
-Because it detected packing, `Delpheed` launches the matching bitness unpacker (`TOEPFinder` for 32-bit, or companion `OEPScan64.exe` for 64-bit), dumps the unpacked image to `Packed_unpacked.exe`, rebuilds its imports to `Packed_unpacked_fixed.exe`, and lists the recovered classes.
+If packing is detected, `Delpheed` launches the matching bitness unpacker (`TOEPFinder` for 32-bit, or companion `OEPScan64.exe` for 64-bit), attempts to create `Packed_unpacked.exe`, and scans that dump if available. A successful import rebuild adds `Packed_unpacked_fixed.exe`. Move existing outputs before repeating the exercise.
 
 For manual control:
 
@@ -110,4 +110,5 @@ bin\OEPScan64.exe Protected64.exe dump64.exe /aad /iat
 | `Not a 32-bit PE32 image` / `Not a 64-bit PE32+ image` | Use `OEPScan` for 32-bit and `OEPScan64` for 64-bit (or `Delpheed`/`Delpheed64`, which choose automatically). |
 | `Timed out` / `exited before OEP` | Anti-debug (add `/aad`); or the stub re-granted execute via `VirtualProtect` before jumping to OEP (for 32-bit `PUSHAD`, use `Unpack.exe`). |
 | `No IAT found` | Try without `/iat`, or the sample resolves imports lazily at runtime. |
-| `CreateProcess failed` | Ensure `OEPScan.exe` and `OEPScan64.exe` are built side-by-side in `bin\`. |
+| `CreateProcess failed` | Check the target path, permissions and whether Windows can launch that executable. |
+| Companion unpacker missing | Ensure `OEPScan.exe` and `OEPScan64.exe` are built side-by-side in `bin\`. |

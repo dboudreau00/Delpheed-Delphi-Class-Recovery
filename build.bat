@@ -65,8 +65,8 @@ for %%T in (VMTScan Unpack OEPScan Delpheed) do (
 )
 where dcc64 >nul 2>nul
 if errorlevel 1 (
-  echo dcc64 not found on PATH - skipping 64-bit tools.
-  goto :done
+  echo dcc64 not found on PATH - 64-bit tools were not built.
+  goto :err
 )
 for %%T in (VMTScan64 OEPScan64 Delpheed64) do (
   echo Building 64-bit %%T ...

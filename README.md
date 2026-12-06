@@ -7,11 +7,11 @@ It parses the binary, recovers the class model from Delphi's runtime metadata, a
 
 <img width="1024" height="692" alt="59fcfaa6-c8de-47e9-9611-5b703894063a" src="https://github.com/user-attachments/assets/13f4088c-ea5e-4ca2-8f20-c06194c62e88" />
 
-**New here?** See **`TUTORIAL.md`** for a hands-on, step-by-step walkthrough.
+Start with the [tutorial](TUTORIAL.md). For static inspection, run `bin\VMTScan.exe "C:\path to\sample.exe"`. Delpheed can execute the input when its packing heuristic triggers. Use a disposable VM for untrusted samples.
 
 ## What it does
 
-- **Recover the class hierarchy** of a Delphi binary (PE32 and PE32+) - every class name, instance size, and parent - by locating VMTs through their self-pointer and validating them against Delphi's fixed VMT field layout (no disassembly required).
+- **Recover the class hierarchy** of a Delphi binary (PE32 and PE32+) - candidate class names, instance sizes and parent links - by locating VMTs through their self-pointer and validating them against Delphi's fixed VMT field layout (no disassembly required).
 - **Detect packing** statically - per-section Shannon entropy, entry-point placement, import-table size, and known packer section-name signatures.
 - **Unpack** common compressors two ways: the **ESP trick** (for 32-bit `PUSHAD` stubs) and a **guard-page / NX OEP finder** (for 32-bit and 64-bit stubs, including non-`PUSHAD` stubs).
 - **Rebuild the import table** of a 32-bit or 64-bit dump so it loads again (Scylla-style).
@@ -75,11 +75,11 @@ It parses the binary, recovers the class model from Delphi's runtime metadata, a
 All tools compile cleanly in both **Delphi / RAD Studio** and **Free Pascal 3.2.2+** (`-Mdelphi`):
 
 ```
-.uild.bat           rem builds 32-bit (VMTScan, Unpack, OEPScan, Delpheed)
+.\build.bat           rem builds 32-bit (VMTScan, Unpack, OEPScan, Delpheed)
                       rem and 64-bit (VMTScan64, OEPScan64, Delpheed64) into bin\
 ```
 
-- Run it as `.uild.bat` from `cmd` or PowerShell; a bare `build.bat` is not found when the current directory is not searched for commands.
+- Run it as `.\build.bat` from `cmd` or PowerShell; a bare `build.bat` is not found when the current directory is not searched for commands.
 - If you have RAD Studio Pro/Enterprise/Architect, run `rsvars.bat` then `build.bat` (`dcc32`/`dcc64`).
 - If you have **RAD Studio Community Edition** (which disables `dcc32`/`dcc64` CLI compiling), either open `Delpheed.groupproj` in the RAD Studio IDE and choose **Project -> Build All**, or run `build.bat` with Free Pascal (`fpc`) installed.
 
@@ -101,7 +101,7 @@ Typical one-shot run (works for both 32-bit and 64-bit targets):
 bin\Delpheed.exe suspicious.exe /aad
 ```
 
-which detects packing, unpacks using the matching 32-bit or 64-bit unpacker (hiding the debugger and rebuilding imports to `suspicious_unpacked_fixed.exe`), and lists the recovered classes.
+The driver attempts unpacking when the packing score warrants it. It scans the raw dump when available. A successful import rebuild also produces `suspicious_unpacked_fixed.exe`. Choose fresh output names or move previous results before rerunning. Existing output files are preserved.
 
 Manual, step by step:
 
@@ -117,8 +117,9 @@ bin\VMTScan.exe   packed64_dump.exe
 |------|---------|
 | 0 | success |
 | 1 | bad or missing arguments |
-| 2 | input could not be read / not a valid PE |
-| 3 | ran, but the operation failed |
+| 2 | missing input file, or input rejected while reading it for static analysis |
+| 3 | processing failed, including a requested dump that could not be saved |
+| 4 | OEPScan saved the raw dump but could not produce the explicitly requested fixed image |
 
 ## Accessibility
 
@@ -128,7 +129,6 @@ This is a command-line project, so "accessible" here means terminal/screen-reade
 - output is **linear and labelled** (`Name: value`), not aligned columns or tables;
 - no box-drawing, spinners, or cursor tricks;
 - **errors and warnings go to stderr**, normal output to stdout;
-- a quiet mode drops decorative output but keeps the result line;
 - every tool returns a **meaningful exit code**.
 
 ## Scope and limits
