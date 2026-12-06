@@ -57,6 +57,12 @@ begin
   if iat and (dumpPath = '') then
     dumpPath := ChangeFileExt(target, '') + '_dump.exe';
 
+  if not FileExists(target) then
+  begin
+    COErr('Cannot find input: ' + target);
+    Halt(EXIT_INPUT);
+  end;
+
   f := TOEPFinder.Create(COLogger.Note);
   try
     f.AntiAntiDebug := aad;

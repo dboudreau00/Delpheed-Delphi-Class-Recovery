@@ -12,7 +12,7 @@ procedure RunVMTScan;
 implementation
 
 uses
-  SysUtils,
+  SysUtils, Classes,
   uConsoleOut, uPEFile, uDelphiVMT;
 
 function HexVA(V: UInt64; Is64: Boolean): string;
@@ -99,7 +99,7 @@ end;
 
 procedure RunVMTScan;
 begin
-  if ParamCount < 1 then
+  if ParamCount <> 1 then
   begin
     COUsage(ChangeFileExt(ExtractFileName(ParamStr(0)), ''), '<target.exe|dll>',
       'List Delphi classes recovered from a PE.');
@@ -110,6 +110,11 @@ begin
     COOk('Done.');
     Halt(EXIT_OK);
   except
+    on E: EFOpenError do
+    begin
+      COErr('Cannot read input: ' + E.Message);
+      Halt(EXIT_INPUT);
+    end;
     on E: EInOutError do
     begin
       COErr('Cannot read input: ' + E.Message);
