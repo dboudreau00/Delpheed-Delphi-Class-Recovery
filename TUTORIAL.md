@@ -110,4 +110,5 @@ bin\OEPScan64.exe Protected64.exe dump64.exe /aad /iat
 | `Not a 32-bit PE32 image` / `Not a 64-bit PE32+ image` | Use `OEPScan` for 32-bit and `OEPScan64` for 64-bit (or `Delpheed`/`Delpheed64`, which choose automatically). |
 | `Timed out` / `exited before OEP` | Anti-debug (add `/aad`); or the stub re-granted execute via `VirtualProtect` before jumping to OEP (for 32-bit `PUSHAD`, use `Unpack.exe`). |
 | `No IAT found` | Try without `/iat`, or the sample resolves imports lazily at runtime. |
-| `CreateProcess failed` | Ensure `OEPScan.exe` and `OEPScan64.exe` are built side-by-side in `bin\`. |
+| `CreateProcess failed` | Check the target path, permissions and whether Windows can launch that executable. |
+| Companion unpacker missing | Ensure `OEPScan.exe` and `OEPScan64.exe` are built side-by-side in `bin\`. |

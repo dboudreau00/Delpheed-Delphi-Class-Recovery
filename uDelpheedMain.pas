@@ -49,8 +49,6 @@ begin
   selfDir := ExtractFilePath(ExpandFileName(ParamStr(0)));
   cand := selfDir + ExeName;
   if FileExists(cand) then Exit(cand);
-  cand := IncludeTrailingPathDelimiter(GetCurrentDir) + ExeName;
-  if FileExists(cand) then Exit(cand);
   Result := '';
 end;
 
