@@ -171,7 +171,10 @@ begin
 
       COSection('Classes');
       COField('Source', Path);
-      COField('Layout', Format('selfptr %d (%s)', [Sc.SelfPtrOffset, LayoutName(Sc.SelfPtrOffset)]));
+      if Length(arr) = 0 then
+        COField('Layout', 'undetermined')
+      else
+        COField('Layout', Format('selfptr %d (%s)', [Sc.SelfPtrOffset, LayoutName(Sc.SelfPtrOffset)]));
       COField('Classes found', IntToStr(Length(arr)));
       if Length(arr) = 0 then
       begin
@@ -250,7 +253,7 @@ begin
     end;
 
     targetIs64 := PE.Is64Bit;
-    if targetIs64 then bitness := '64-bit (x64)' else bitness := '32-bit (x86)';
+    if targetIs64 then bitness := '64-bit (PE32+)' else bitness := '32-bit (PE32)';
 
     COSection('PE summary');
     COField('File', target);
@@ -271,6 +274,12 @@ begin
 
     if v.LikelyPacked then
     begin
+      if not (((PE.Machine = IMAGE_FILE_MACHINE_I386) and not targetIs64) or
+              ((PE.Machine = IMAGE_FILE_MACHINE_AMD64) and targetIs64)) then
+      begin
+        COErr('Dynamic unpacking requires an x86 PE32 or x64 PE32+ executable.');
+        Halt(EXIT_PROCESSING);
+      end;
       dump := ChangeFileExt(target, '') + '_unpacked.exe';
       COSection('Unpacking');
 

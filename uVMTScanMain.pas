@@ -45,7 +45,12 @@ begin
   PE := TPEFile.Create;
   try
     PE.LoadFromFile(FileName);
-    if PE.Is64Bit then m := 'x64' else m := 'x86';
+    case PE.Machine of
+      IMAGE_FILE_MACHINE_I386: m := 'x86';
+      IMAGE_FILE_MACHINE_AMD64: m := 'x64';
+    else
+      m := 'other';
+    end;
 
     COSection('PE summary');
     COField('File', FileName);
@@ -64,7 +69,10 @@ begin
       arr := Sc.Classes;
 
       COSection('VMT scan');
-      COField('Layout', Format('selfptr %d (%s)', [Sc.SelfPtrOffset, LayoutName(Sc.SelfPtrOffset)]));
+      if Length(arr) = 0 then
+        COField('Layout', 'undetermined')
+      else
+        COField('Layout', Format('selfptr %d (%s)', [Sc.SelfPtrOffset, LayoutName(Sc.SelfPtrOffset)]));
       COField('Classes found', IntToStr(Length(arr)));
 
       if Length(arr) = 0 then
