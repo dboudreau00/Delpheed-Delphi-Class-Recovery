@@ -205,7 +205,7 @@ var
   PE: TPEFile;
   v: TPackVerdict;
   i: Integer;
-  aad, targetIs64: Boolean;
+  aad, targetIs64, unpackIncomplete: Boolean;
   {$IFDEF WIN64}
   f64: TOEPFinder64;
   r64: TOEP64Result;
@@ -235,6 +235,7 @@ begin
     end;
 
   scanTarget := target;
+  unpackIncomplete := False;
 
   PE := TPEFile.Create;
   try
@@ -351,6 +352,7 @@ begin
           COWarn('64-bit unpack did not complete; scanning original, which may find little.');
       end;
       {$ENDIF}
+      unpackIncomplete := scanTarget = target;
     end;
   finally
     PE.Free;
@@ -358,6 +360,11 @@ begin
 
   try
     ScanClasses(scanTarget);
+    if unpackIncomplete then
+    begin
+      COErr('Scanned the original image after unpacking failed.');
+      Halt(EXIT_PROCESSING);
+    end;
     COOk('Analysis complete.');
     Halt(EXIT_OK);
   except
