@@ -7,11 +7,11 @@ It parses the binary, recovers the class model from Delphi's runtime metadata, a
 
 <img width="1024" height="692" alt="59fcfaa6-c8de-47e9-9611-5b703894063a" src="https://github.com/user-attachments/assets/13f4088c-ea5e-4ca2-8f20-c06194c62e88" />
 
-**New here?** See **`TUTORIAL.md`** for a hands-on, step-by-step walkthrough.
+Start with the [tutorial](TUTORIAL.md). For static inspection, run `bin\VMTScan.exe "C:\path to\sample.exe"`. Delpheed can execute the input when its packing heuristic triggers. Use a disposable VM for untrusted samples.
 
 ## What it does
 
-- **Recover the class hierarchy** of a Delphi binary (PE32 and PE32+) - every class name, instance size, and parent - by locating VMTs through their self-pointer and validating them against Delphi's fixed VMT field layout (no disassembly required).
+- **Recover the class hierarchy** of a Delphi binary (PE32 and PE32+) - candidate class names, instance sizes and parent links - by locating VMTs through their self-pointer and validating them against Delphi's fixed VMT field layout (no disassembly required).
 - **Detect packing** statically - per-section Shannon entropy, entry-point placement, import-table size, and known packer section-name signatures.
 - **Unpack** common compressors two ways: the **ESP trick** (for 32-bit `PUSHAD` stubs) and a **guard-page / NX OEP finder** (for 32-bit and 64-bit stubs, including non-`PUSHAD` stubs).
 - **Rebuild the import table** of a 32-bit or 64-bit dump so it loads again (Scylla-style).
@@ -129,7 +129,6 @@ This is a command-line project, so "accessible" here means terminal/screen-reade
 - output is **linear and labelled** (`Name: value`), not aligned columns or tables;
 - no box-drawing, spinners, or cursor tricks;
 - **errors and warnings go to stderr**, normal output to stdout;
-- a quiet mode drops decorative output but keeps the result line;
 - every tool returns a **meaningful exit code**.
 
 ## Scope and limits
