@@ -117,8 +117,9 @@ bin\VMTScan.exe   packed64_dump.exe
 |------|---------|
 | 0 | success |
 | 1 | bad or missing arguments |
-| 2 | input could not be read / not a valid PE |
-| 3 | ran, but the operation failed |
+| 2 | missing input file, or input rejected while reading it for static analysis |
+| 3 | processing failed, including a requested dump that could not be saved |
+| 4 | OEPScan saved the raw dump but could not produce the explicitly requested fixed image |
 
 ## Accessibility
 

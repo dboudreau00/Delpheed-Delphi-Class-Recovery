@@ -144,7 +144,7 @@ begin
       WaitForSingleObject(pi.hProcess, INFINITE);
       exitCode := 1;
       GetExitCodeProcess(pi.hProcess, exitCode);
-      Result := (exitCode = EXIT_OK) and FileExists(DumpPath);
+      Result := ((exitCode = EXIT_OK) or (exitCode = EXIT_PARTIAL)) and FileExists(DumpPath);
     finally
       CloseHandle(pi.hThread);
       CloseHandle(pi.hProcess);
@@ -321,6 +321,8 @@ begin
           COOk(r32.Message);
           scanTarget := r32.DumpFile;
         end
+        else if r32.OEPVA <> 0 then
+          COWarn(r32.Message)
         else
         begin
           CONote('Guard-page unpacker did not reach OEP (' + r32.Message + '); trying ESP trick...');

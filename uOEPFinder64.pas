@@ -609,7 +609,10 @@ begin
             end;
           end
           else
+          begin
+            Result.Success := False;
             Result.Message := 'OEP located, but dump failed.';
+          end;
         end;
         Break;
       end;

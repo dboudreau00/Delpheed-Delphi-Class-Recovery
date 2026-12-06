@@ -75,6 +75,11 @@ begin
       COField('Dump', r.DumpFile);
     if r.FixedFile <> '' then
       COField('Fixed', r.FixedFile);
+    if iat and (r.FixedFile = '') then
+    begin
+      COWarn(r.Message);
+      Halt(EXIT_PARTIAL);
+    end;
     COOk(r.Message);
     Halt(EXIT_OK);
   end

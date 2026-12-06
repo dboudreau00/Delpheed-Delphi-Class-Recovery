@@ -33,6 +33,7 @@ const
   EXIT_USAGE      = 1;   // bad or missing command-line arguments
   EXIT_INPUT      = 2;   // input could not be read / was not valid
   EXIT_PROCESSING = 3;   // ran, but the operation failed
+  EXIT_PARTIAL    = 4;   // raw dump saved, requested fixed image unavailable
 
 type
   TConsoleLogger = class
