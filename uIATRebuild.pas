@@ -37,7 +37,7 @@ unit uIATRebuild;
 interface
 
 uses
-  Windows, SysUtils, Classes, Generics.Collections,
+  Windows, SysUtils, Classes, uNewOutput, Generics.Collections,
   {$IFDEF FPC}JwaTlHelp32{$ELSE}TlHelp32{$ENDIF};
 
 type
@@ -723,12 +723,7 @@ begin
       PCardinal(@f[ddBase + DDIR_BOUND * 8 + 4])^     := 0;
 
       try
-        fs := TFileStream.Create(OutFixedFile, fmCreate);
-        try
-          fs.WriteBuffer(f[0], Length(f));
-        finally
-          fs.Free;
-        end;
+        WriteNewOutput(OutFixedFile, f);
         R.Success := True;
         R.Message := Format('Rebuilt %d imports across %d descriptors (%d unresolved).',
           [R.Imports, R.Descriptors, R.Unresolved]);

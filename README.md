@@ -101,7 +101,7 @@ Typical one-shot run (works for both 32-bit and 64-bit targets):
 bin\Delpheed.exe suspicious.exe /aad
 ```
 
-which detects packing, unpacks using the matching 32-bit or 64-bit unpacker (hiding the debugger and rebuilding imports to `suspicious_unpacked_fixed.exe`), and lists the recovered classes.
+The driver attempts unpacking when the packing score warrants it. It scans the raw dump when available. A successful import rebuild also produces `suspicious_unpacked_fixed.exe`. Choose fresh output names or move previous results before rerunning. Existing output files are preserved.
 
 Manual, step by step:
 

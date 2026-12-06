@@ -70,7 +70,7 @@ Run the one-shot analyzer:
 bin\Delpheed.exe Packed.exe
 ```
 
-Because it detected packing, `Delpheed` launches the matching bitness unpacker (`TOEPFinder` for 32-bit, or companion `OEPScan64.exe` for 64-bit), dumps the unpacked image to `Packed_unpacked.exe`, rebuilds its imports to `Packed_unpacked_fixed.exe`, and lists the recovered classes.
+If packing is detected, `Delpheed` launches the matching bitness unpacker (`TOEPFinder` for 32-bit, or companion `OEPScan64.exe` for 64-bit), attempts to create `Packed_unpacked.exe`, and scans that dump if available. A successful import rebuild adds `Packed_unpacked_fixed.exe`. Move existing outputs before repeating the exercise.
 
 For manual control:
 

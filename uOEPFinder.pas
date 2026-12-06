@@ -42,7 +42,7 @@ unit uOEPFinder;
 interface
 
 uses
-  Windows, SysUtils, Classes, Generics.Collections, uAntiAntiDebug, uIATRebuild;
+  Windows, SysUtils, Classes, uNewOutput, Generics.Collections, uAntiAntiDebug, uIATRebuild;
 
 type
   {$IFDEF FPC}
@@ -335,7 +335,6 @@ var
   off, chunk, got, total: NativeUInt;
   i: Integer;
   thisVA, nextVA, rawSize: Cardinal;
-  fs: TFileStream;
 begin
   Result := False;
   if FSizeOfImage = 0 then Exit;
@@ -381,12 +380,7 @@ begin
   end;
 
   try
-    fs := TFileStream.Create(OutFile, fmCreate);
-    try
-      fs.WriteBuffer(buf[0], Length(buf));
-    finally
-      fs.Free;
-    end;
+    WriteNewOutput(OutFile, buf);
     Result := True;
   except
     on E: Exception do
